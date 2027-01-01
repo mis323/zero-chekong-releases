@@ -1,6 +1,6 @@
 {
-  "versionName": "0.5.7",
-  "versionCode": 30132,
-  "downloadUrl": "https://github.com/mis323/zero-chekong-releases/releases/download/v0.5.7/zero-chekong-0.5.7.apk",
-  "updateDescription": "车辆位置现使用已配置的高德 Web 服务 Key 支持拖动和双指缩放；位置卡进入全屏地图详情，支持地址、更新时间、距离、导航、鸣笛寻车、刷新和回车辆位置；驻车实景入口保留。"
+  "versionName": "0.5.8",
+  "versionCode": 30133,
+  "downloadUrl": "https://github.com/mis323/zero-chekong-releases/releases/download/v0.5.8/zero-chekong-0.5.8.apk",
+  "updateDescription": "地图手势本地变换、缓存与预取；全屏位置详情和个性化设置优化。"
 }
