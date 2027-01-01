@@ -1,0 +1,37 @@
+name: Verify public 零车控 v0.5.7 update
+on:
+  push:
+    paths:
+      - .github/workflows/verify-057.yml
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Verify public manifest and anonymous APK download
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 2 https://raw.githubusercontent.com/mis323/zero-chekong-releases/main/version.json -o /tmp/version.json
+          python3 - <<'PY'
+          import json
+          with open("/tmp/version.json", encoding="utf-8") as f:
+              d = json.load(f)
+          assert d["versionName"] == "0.5.7", d
+          assert d["versionCode"] == 30132, d
+          assert d["downloadUrl"] == "https://github.com/mis323/zero-chekong-releases/releases/download/v0.5.7/zero-chekong-0.5.7.apk", d
+          print("PUBLIC_VERSION_JSON_OK", d["versionName"], d["versionCode"])
+          PY
+          curl --fail --location --retry 2 https://github.com/mis323/zero-chekong-releases/releases/download/v0.5.7/zero-chekong-0.5.7.apk -o /tmp/zero-chekong-0.5.7.apk
+          echo "71d653f8f5d862760a7f6ada5d25cb9bc6127c8a4d302ffaca996ab236a509a0  /tmp/zero-chekong-0.5.7.apk" | sha256sum --check -
+          test "$(stat -c %s /tmp/zero-chekong-0.5.7.apk)" = "3247237"
+          echo "PUBLIC_RELEASE_ASSET_OK size=3247237"
+          rm -f .github/workflows/verify-057.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Verify public v0.5.7 update and remove verification workflow"
+          git push origin HEAD:main
