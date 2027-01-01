@@ -1,0 +1,33 @@
+name: Publish verified 0.5.6
+on:
+  push:
+    paths:
+      - 'transfer-056/**'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble and publish verified APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          cat transfer-056/part-* > zero-chekong-0.5.6.apk
+          echo 'f19f203ce94ce5c147e60b9089e3501a16b3f04e6d627db58b32e2d2fea488c1  zero-chekong-0.5.6.apk' | sha256sum -c -
+          gh release create v0.5.6 zero-chekong-0.5.6.apk --target main --title '零车控 v0.5.6' --notes '版本 0.5.6（30131）。接入公开更新清单，支持下载进度、取消及安装包身份校验。'
+          python3 - <<'PY'
+          import json
+          d={"versionName":"0.5.6","versionCode":30131,"downloadUrl":"https://github.com/mis323/zero-chekong-releases/releases/download/v0.5.6/zero-chekong-0.5.6.apk","updateDescription":"在线更新功能优化，支持下载进度、取消下载及安装包身份校验。"}
+          open("version.json","w").write(json.dumps(d,ensure_ascii=False,indent=2)+"\n")
+          PY
+          rm -rf transfer-056
+          rm .github/workflows/publish-056.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m 'Publish 0.5.6 update manifest and clean transfer parts'
+          git push origin HEAD:main
