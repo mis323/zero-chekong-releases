@@ -13,7 +13,7 @@ jobs:
       - name: Publish verified APK and manifest
         env:
           GH_TOKEN: ${{ github.token }}
-          APK_ARCHIVE: 'https://sdmntprwestus3x01.oaiusercontent.com/files/00000000-8c20-91fd-9444-62540568a80f/raw?se=2027-01-01T17%3A36%3A52Z&sp=r&sv=2026-06-06&sr=b&scid=3663d6a8-9a00-5fe9-b83c-9662aaa0a12d&skoid=2d2fbb03-9efb-4ad0-a91c-1db2f5a47997&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2027-01-01T17%3A36%3A26Z&ske=2027-01-02T17%3A36%3A26Z&sks=b&skv=2026-06-06&sig=RsF7s8PEXm2XVDv3sUbbqGoQjOEARtZuTqELZ3hTgAs%3D'
+          APK_ARCHIVE: 'https://sdmntprwestus3x01.oaiusercontent.com/files/00000000-5468-91fd-b691-f9bb1ffc7c93/raw?se=2027-01-01T17%3A38%3A23Z&sp=r&sv=2026-06-06&sr=b&scid=3e07b436-0614-5244-887b-299ae2330e74&skoid=2d2fbb03-9efb-4ad0-a91c-1db2f5a47997&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2027-01-01T00%3A36%3A26Z&ske=2027-01-02T00%3A36%3A26Z&sks=b&skv=2026-06-06&sig=I84NqXsRpZSW1gsqV1dD9wskNYNguzIMCsOUJAALqgA%3D'
         run: |
           set -euo pipefail
           curl -fLsS --retry 3 "$APK_ARCHIVE" -o artifact.zip
