@@ -1,0 +1,24 @@
+name: Verify anonymous update URLs
+on:
+  push:
+    paths:
+      - '.github/workflows/verify-056.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Anonymous HTTP checks
+        run: |
+          set -euo pipefail
+          curl -fsSL -w '\nmanifest HTTP %{http_code}\n' https://raw.githubusercontent.com/mis323/zero-chekong-releases/main/version.json -o /tmp/version.json
+          cat /tmp/version.json
+          python3 - <<'PY'
+          import json
+          d=json.load(open('/tmp/version.json'))
+          assert d['versionName']=='0.5.6' and d['versionCode']==30131
+          assert d['downloadUrl']=='https://github.com/mis323/zero-chekong-releases/releases/download/v0.5.6/zero-chekong-0.5.6.apk'
+          PY
+          curl -fsSL -w 'APK HTTP %{http_code} bytes %{size_download}\n' https://github.com/mis323/zero-chekong-releases/releases/download/v0.5.6/zero-chekong-0.5.6.apk -o /tmp/test.apk
+          echo 'f19f203ce94ce5c147e60b9089e3501a16b3f04e6d627db58b32e2d2fea488c1  /tmp/test.apk' | sha256sum -c -
