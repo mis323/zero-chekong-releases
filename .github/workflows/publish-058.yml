@@ -1,0 +1,33 @@
+name: Publish verified 0.5.8
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-058.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish verified APK and manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APK_ARCHIVE: 'https://sdmntprwestus3x01.oaiusercontent.com/files/00000000-8c20-91fd-9444-62540568a80f/raw?se=2027-01-01T17%3A36%3A52Z&sp=r&sv=2026-06-06&sr=b&scid=3663d6a8-9a00-5fe9-b83c-9662aaa0a12d&skoid=2d2fbb03-9efb-4ad0-a91c-1db2f5a47997&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2027-01-01T17%3A36%3A26Z&ske=2027-01-02T17%3A36%3A26Z&sks=b&skv=2026-06-06&sig=RsF7s8PEXm2XVDv3sUbbqGoQjOEARtZuTqELZ3hTgAs%3D'
+        run: |
+          set -euo pipefail
+          curl -fLsS --retry 3 "$APK_ARCHIVE" -o artifact.zip
+          unzip -p artifact.zip '零车控-0.5.8.apk' > zero-chekong-0.5.8.apk
+          echo '74b7c840b90e0d4c4080168e69bf95676cdee8503a5593ded229ed740fcdf4f3  zero-chekong-0.5.8.apk' | sha256sum -c -
+          gh release create v0.5.8 zero-chekong-0.5.8.apk --title '零车控 0.5.8' --notes '地图手势与缓存优化，位置详情全屏改版，个性化颜色及玻璃朦胧设置。真机流畅度待验证。'
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('version.json')
+          p.write_text(json.dumps(dict(versionName='0.5.8',versionCode=30133,downloadUrl='https://github.com/mis323/zero-chekong-releases/releases/download/v0.5.8/zero-chekong-0.5.8.apk',updateDescription='地图手势本地变换、缓存与预取；全屏位置详情和个性化设置优化。'),ensure_ascii=False,indent=2)+'\n')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add version.json
+          git commit -m 'Publish verified 0.5.8 manifest'
+          git push
