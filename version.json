@@ -1,6 +1,6 @@
 {
-  "versionName": "0.5.6",
-  "versionCode": 30131,
-  "downloadUrl": "https://github.com/mis323/zero-chekong-releases/releases/download/v0.5.6/zero-chekong-0.5.6.apk",
-  "updateDescription": "在线更新功能优化，支持下载进度、取消下载及安装包身份校验。"
+  "versionName": "0.5.7",
+  "versionCode": 30132,
+  "downloadUrl": "https://github.com/mis323/zero-chekong-releases/releases/download/v0.5.7/zero-chekong-0.5.7.apk",
+  "updateDescription": "车辆位置地图交互与全屏详情优化。"
 }
