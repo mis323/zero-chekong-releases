@@ -1,0 +1,26 @@
+name: Update verified 0.5.8 release
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/final-058.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace verified asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cat stage-final-058/part-*.txt | base64 -d > zero-chekong-0.5.8.apk
+          echo 'cba7fed9f71291ebbabf594afea83d65c1417b95c7aeedb5d6ac762d6b163fbe  zero-chekong-0.5.8.apk' | sha256sum -c -
+          gh release upload v0.5.8 zero-chekong-0.5.8.apk --clobber
+          rm -rf stage-final-058
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add stage-final-058
+          git commit -m 'Remove temporary APK staging files'
+          git push
