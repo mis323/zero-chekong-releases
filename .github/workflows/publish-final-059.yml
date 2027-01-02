@@ -16,9 +16,12 @@ jobs:
         run: |
           set -euo pipefail
           expected="$(python3 -c 'import json;print(json.load(open("publish-final-059.json"))["sha256"])')"
-          curl --fail --location --retry 4 --retry-all-errors \
-            'https://github.com/mis323/my-leapmotor-app/releases/download/v0.5.9/zero-chekong-0.5.9.apk' \
-            -o zero-chekong-0.5.9.apk
+          artifact_url="$(python3 -c 'import json;print(json.load(open("publish-final-059.json"))["artifactUrl"])')"
+          curl --fail --location --retry 4 --retry-all-errors "$artifact_url" -o build-artifact.zip
+          unzip -q build-artifact.zip -d build-artifact
+          APK="$(find build-artifact -type f -name '*.apk' -print -quit)"
+          test -s "$APK"
+          cp "$APK" zero-chekong-0.5.9.apk
           echo "$expected  zero-chekong-0.5.9.apk" | sha256sum -c -
           if gh release view v0.5.9 >/dev/null 2>&1; then
             gh release upload v0.5.9 zero-chekong-0.5.9.apk --clobber
