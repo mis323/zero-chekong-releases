@@ -1,6 +1,6 @@
 {
-  "versionName": "0.5.9",
-  "versionCode": 30134,
-  "downloadUrl": "https://github.com/mis323/zero-chekong-releases/releases/download/v0.5.9/zero-chekong-0.5.9.apk",
-  "updateDescription": "恢复高德 Android 3D 地图 SDK 原生矢量地图；主页位置卡与全屏详情共用真地图引擎，独立配置 Android SDK Key。APK 体积回升因重新包含高德地图/定位原生库。"
-}\n
+  "versionName": "0.5.8",
+  "versionCode": 30133,
+  "downloadUrl": "https://github.com/mis323/zero-chekong-releases/releases/download/v0.5.8/zero-chekong-0.5.8.apk",
+  "updateDescription": "地图手势本地变换、缓存与预取；全屏位置详情和个性化设置优化。"
+}
