@@ -1,0 +1,44 @@
+name: Publish verified final 0.5.9
+on:
+  push:
+    paths: ['publish-final-059.json']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish verified APK and update manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          expected="$(python3 -c 'import json;print(json.load(open("publish-final-059.json"))["sha256"])')"
+          curl --fail --location --retry 4 --retry-all-errors \
+            'https://github.com/mis323/my-leapmotor-app/releases/download/v0.5.9/zero-chekong-0.5.9.apk' \
+            -o zero-chekong-0.5.9.apk
+          echo "$expected  zero-chekong-0.5.9.apk" | sha256sum -c -
+          if gh release view v0.5.9 >/dev/null 2>&1; then
+            gh release upload v0.5.9 zero-chekong-0.5.9.apk --clobber
+            gh release edit v0.5.9 --title '零车控 0.5.9' --notes '恢复高德 Android 3D 地图 SDK 原生矢量地图。主页位置卡与全屏详情共用真地图引擎，支持原生瓦片加载、拖动缩放、车辆标记；设置中独立配置 Android SDK Key，与 Web 服务 Key 分开。保留导航、鸣笛、刷新、回车辆位置及驻车实景入口。APK 约 20.09 MiB，体积回升因重新包含高德地图/定位原生库。地图真机效果仍待配置 Android Key 后验证。'
+          else
+            gh release create v0.5.9 zero-chekong-0.5.9.apk --title '零车控 0.5.9' --notes '恢复高德 Android 3D 地图 SDK 原生矢量地图。主页位置卡与全屏详情共用真地图引擎，支持原生瓦片加载、拖动缩放、车辆标记；设置中独立配置 Android SDK Key，与 Web 服务 Key 分开。保留导航、鸣笛、刷新、回车辆位置及驻车实景入口。APK 约 20.09 MiB，体积回升因重新包含高德地图/定位原生库。地图真机效果仍待配置 Android Key 后验证。'
+          fi
+          gh release view v0.5.9 --json assets --jq '.assets[] | select(.name=="zero-chekong-0.5.9.apk") | .digest' | grep -F "sha256:$expected"
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          Path('version.json').write_text(json.dumps(dict(
+              versionName='0.5.9',
+              versionCode=30134,
+              downloadUrl='https://github.com/mis323/zero-chekong-releases/releases/download/v0.5.9/zero-chekong-0.5.9.apk',
+              updateDescription='恢复高德 Android 3D 地图 SDK 原生矢量地图；主页位置卡与全屏详情共用真地图引擎，独立配置 Android SDK Key。APK 体积回升因重新包含高德地图/定位原生库。'
+          ),ensure_ascii=False,indent=2)+'\\n')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add version.json
+          git diff --cached --quiet || git commit -m 'Publish 零车控 0.5.9 manifest'
+          git push
